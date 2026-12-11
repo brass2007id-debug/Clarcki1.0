@@ -1,4 +1,4 @@
-# Security Specification — Clínica Aura
+# Security Specification — CLARKI1.0
 
 ## Data Invariants
 1. **PII Isolation**: `/users/{userId}` and `/appointments/{appointmentId}` contain patient PII (`patientName`, `patientEmail`, `phone`) and may ONLY be read or listed by `ownerId == request.auth.uid`.

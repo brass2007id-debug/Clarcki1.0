@@ -1,0 +1,6 @@
+{
+  "name": "Clínica Aura — Agente de Citas Médicas",
+  "description": "Asistente de inteligencia artificial para responder consultas médicas generales y agendar, reprogramar o cancelar citas en línea.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

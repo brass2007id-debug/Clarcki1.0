@@ -1,0 +1,200 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile for an authenticated clinic patient.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the patient.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Full name of the patient.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the patient.",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional contact phone number.",
+          "maxLength": 30
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "phone", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "A medical appointment booked by a patient.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the patient who owns the appointment.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "patientName": {
+          "type": "string",
+          "description": "Patient full name for the appointment.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "patientEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Patient contact email.",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "doctorId": {
+          "type": "string",
+          "description": "Catalog identifier for the specialist.",
+          "enum": ["med-general", "cardiologia", "dermatologia", "pediatria"]
+        },
+        "doctorName": {
+          "type": "string",
+          "description": "Display name of the assigned doctor.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "specialty": {
+          "type": "string",
+          "description": "Medical specialty name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "date": {
+          "type": "string",
+          "description": "Appointment date in YYYY-MM-DD format.",
+          "pattern": "^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+        },
+        "time": {
+          "type": "string",
+          "description": "Appointment start time in HH:MM 24h format.",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Reason for the medical visit.",
+          "minLength": 2,
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "description": "Current appointment status.",
+          "enum": ["confirmada", "reprogramada", "cancelada"]
+        },
+        "slotId": {
+          "type": "string",
+          "description": "Corresponding bookedSlots document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "patientName",
+        "patientEmail",
+        "doctorId",
+        "doctorName",
+        "specialty",
+        "date",
+        "time",
+        "reason",
+        "status",
+        "slotId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookedSlot": {
+      "title": "BookedSlot",
+      "description": "Non-PII availability lock representing an occupied doctor time slot.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the patient holding the slot.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "doctorId": {
+          "type": "string",
+          "description": "Catalog identifier for the specialist.",
+          "enum": ["med-general", "cardiologia", "dermatologia", "pediatria"]
+        },
+        "date": {
+          "type": "string",
+          "description": "Appointment date in YYYY-MM-DD format.",
+          "pattern": "^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+        },
+        "time": {
+          "type": "string",
+          "description": "Appointment start time in HH:MM 24h format.",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        },
+        "appointmentId": {
+          "type": "string",
+          "description": "Linked appointment document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["ownerId", "doctorId", "date", "time", "appointmentId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private patient profile documents, readable and writable only by the owner."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Medical appointments owned by individual authenticated patients."
+    },
+    "/bookedSlots/{slotId}": {
+      "schema": { "$ref": "#/entities/BookedSlot" },
+      "description": "Non-PII doctor time-slot occupancy records used to prevent double booking."
+    }
+  }
+}
